@@ -2,7 +2,7 @@
 import { PRODUCTS, TYPES, USERS, BONUS } from './data.js';
 import { S, fmt, activeCoupons, evaluate, commitReceipt, putImage } from './store.js';
 import { loadBitmap, prepare, thumbnail, hashBlob, recognize, parseReceipt, sampleReceipt, warmUp } from './ocr.js';
-import { $, $$, esc, icon, tile, typeTag, avatar, toast, haptic, countUp } from './ui.js';
+import { $, $$, esc, icon, tile, typeTag, condText, avatar, mascot, toast, haptic, countUp } from './ui.js';
 import { recommendSheet, go } from './views.js';
 
 const layer = () => $('#layer');
@@ -185,8 +185,8 @@ function result(rec) {
   const orphan = parsed.matched.filter(k => !covered.has(k));
   const row = r => {
     const p = PRODUCTS[r.c.key];
-    if (r.kind === 'redeem') return `<div class="row">${tile(r.c.key, 'xs')}<span class="row-main"><b>${esc(p.name)}</b><small>${typeTag(r.c)}${r.c.type === 'set' ? ' セットで購入' : ''}</small></span><span class="plus">+${fmt(r.pt)}</span></div>`;
-    if (r.kind === 'progress') return `<div class="row">${tile(r.c.key, 'xs')}<span class="row-main"><b>${esc(p.name)}</b><small>マイレージ ${r.next}/${r.c.need}回目を記録</small></span><span class="zero">記録</span></div>`;
+    if (r.kind === 'redeem') return `<div class="row">${tile(r.c.key, 'xs')}<span class="row-main"><b>${esc(p.name)}</b><small>${typeTag(r.c)}${esc(r.c.type === 'set' ? 'セットで購入' : r.c.type === 'mileage' ? `${r.c.need}回目の購入` : condText(r.c) || 'クーポンを利用')}</small></span><span class="plus">+${fmt(r.pt)}<small>pt</small></span></div>`;
+    if (r.kind === 'progress') return `<div class="row">${tile(r.c.key, 'xs')}<span class="row-main"><b>${esc(p.name)}</b><small>${r.c.need}回の購入のうち、${r.next}回目を記録</small></span><span class="zero">記録</span></div>`;
     return `<div class="row">${tile(r.c.key, 'xs')}<span class="row-main"><b>${r.c.set.map(k => esc(PRODUCTS[k].name)).join('＋')}</b><small>セット購入：${r.missing.map(k => esc(PRODUCTS[k].name)).join('・')}を一緒に買うと ${fmt(r.c.pt)}pt</small></span><span class="zero">あと${r.missing.length}点</span></div>`;
   };
   const head = rec.failed
@@ -217,7 +217,7 @@ function result(rec) {
       <div class="dock">
         ${total || results.some(r => r.kind === 'progress')
           ? `<button class="btn primary wide" id="commit">${total ? `${fmt(total)}pt を受け取る` : '購入を記録する'}</button>`
-          : `<button class="btn ghost" id="again">${icon('camera')}撮り直す</button><button class="btn primary" id="commit">レシートを保存</button>`}
+          : `<button class="btn secondary" id="again">${icon('camera')}撮り直す</button><button class="btn primary" id="commit">レシートを保存</button>`}
       </div>
     </div>`, 'is-page');
   $('[data-x]', el).onclick = closeLayer;
@@ -262,12 +262,13 @@ function success(out) {
   const el = open(`
     <div class="res ok">
       <div class="res-body center">
-        <div class="okmark">${icon('check')}</div>
-        <h1 class="ok-t">${out.total ? `${fmt(out.total)}pt を受け取りました` : 'レシートを保存しました'}</h1>
-        <div class="ok-bal"><span class="label">保有ポイント</span><div class="hero-pt dark"><span class="num" id="bal">${fmt(out.balance - out.total)}</span><span class="unit">pt</span></div></div>
-        ${credits.map(([who, n]) => `<div class="notice">${avatar(who, 28)}<span>${esc(USERS[who].name)}にも <b>${n}pt</b> が入りました</span></div>`).join('')}
-        ${out.issued.map(c => `<div class="notice">${tile(c.key, 'xxs')}<span>次回用の${TYPES.repeat.label}クーポン（${esc(PRODUCTS[c.key].name)} ${c.pt}pt）が届きました</span></div>`).join('')}
-        ${keys.length ? `<h2 class="h2 l">気に入った商品を、友だちにすすめる</h2><div class="rows">${keys.map(k => `<div class="row">${tile(k, 'xs')}<span class="row-main"><b>${esc(PRODUCTS[k].name)}</b><small>使われると あなたに ${BONUS}pt</small></span><button class="btn sm" data-rec="${k}">すすめる</button></div>`).join('')}</div>` : ''}
+        ${mascot(out.total ? 'happy' : 'smile', 132)}
+        <p class="ok-l">${out.total ? 'ポイントを受け取りました' : 'レシートを保存しました'}</p>
+        ${out.total ? `<div class="ok-pt">+${fmt(out.total)}<small>pt</small></div>` : ''}
+        <div class="ok-bal"><span>保有ポイント</span><b><span id="bal">${fmt(out.balance - out.total)}</span>pt</b></div>
+        ${credits.map(([who, n]) => `<div class="notice friend">${avatar(who, 28)}<span>${esc(USERS[who].name)}にも ${n}pt が入りました</span></div>`).join('')}
+        ${out.issued.map(c => `<div class="notice">${tile(c.key, 'xxs')}<span>次回も使えるクーポン（${esc(PRODUCTS[c.key].name)} ${c.pt}pt還元）が届きました</span></div>`).join('')}
+        ${keys.length ? `<h2 class="h2 l">気に入った商品を、友だちにすすめる</h2><div class="rows">${keys.map(k => `<div class="row">${tile(k, 'xs')}<span class="row-main"><b>${esc(PRODUCTS[k].name)}</b><small>友だちが買うと、あなたに ${BONUS}pt</small></span><button class="btn sm" data-rec="${k}">すすめる</button></div>`).join('')}</div>` : ''}
       </div>
       <div class="dock"><button class="btn primary wide" id="home">ホームに戻る</button></div>
     </div>`, 'is-page');

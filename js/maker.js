@@ -51,7 +51,7 @@ export function maker() {
     ['配布', fmt(issued), '枚'],
     ['利用', fmt(used), '枚'],
     ['利用率', pct(used, issued), '%'],
-    ['おすそわけ・おすすめ', fmt(shared), '件'],
+    ['友だちへの受け渡し', fmt(shared), '件'],
     ['友だち経由の利用', pct(via, used), '%'],
     ['新規購入者', pct(fresh, used), '%'],
   ];

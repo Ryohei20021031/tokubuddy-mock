@@ -1,5 +1,5 @@
 // 画面部品：アイコン・商品タイル・アバター・トースト・ボトムシート
-import { PRODUCTS, USERS, TYPES } from './data.js';
+import { PRODUCTS, USERS, TYPES, TAGS } from './data.js';
 import { fmt, typeKey, today, dateLabel } from './store.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -32,21 +32,53 @@ const P = {
   copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="1.5"/><path d="M15.5 8.5v-3A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>',
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>',
   edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 16.8v.2"/>',
   sort: '<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>',
 };
 export const icon = (k, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || ''}</svg>`;
 
+const FACE = {
+  A: { bg: '#d9eadf', shirt: '#2e6b57', hair: '#4a2f24', hairD: 'M13 28Q11.5 8 24 8.5 36.5 8 35 28h-2.6Q33 16 24 15.6 15 16 15.6 28Z' },
+  B: { bg: '#f6dcd3', shirt: '#c8553d', hair: '#5a3426', hairD: 'M12 36Q10 8 24 8T36 36h-3Q34 18 27.5 15.2 22 19.5 15 19.5q-.8 7 0 16.5Z' },
+  C: { bg: '#dbe4f2', shirt: '#3d6aa8', hair: '#2f2b28', hairD: 'M14 20Q14 8.5 24 8.5T34 20q-3-6.4-10-6.2-7-.2-10 6.2Z', glasses: true },
+};
 export function avatar(u, size = 36) {
-  const p = USERS[u];
-  if (!p) return `<span class="av av-maker" style="--s:${size}px"><img src="img/mark-white.png" alt=""></span>`;
-  return `<span class="av" style="--s:${size}px;--c:${p.color}" aria-hidden="true">${p.short}</span>`;
+  const f = FACE[u];
+  if (!f) return `<span class="av av-maker" style="--s:${size}px">${mascot('smile', size * 0.8)}</span>`;
+  return `<span class="av" style="--s:${size}px" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${f.bg}"/>
+    <path d="M7 50Q7 34.5 24 34.5T41 50Z" fill="${f.shirt}"/><rect x="21" y="28" width="6" height="7.5" rx="3" fill="#efc6a4"/>
+    <ellipse cx="24" cy="21.5" rx="9.6" ry="10.6" fill="#f7d8bd"/><path d="${f.hairD}" fill="${f.hair}"/>
+    <circle cx="20.4" cy="22.6" r="1.25" fill="#3a2a22"/><circle cx="27.6" cy="22.6" r="1.25" fill="#3a2a22"/>
+    <path d="M21.8 27q2.2 1.8 4.4 0" stroke="#b0573f" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    ${f.glasses ? '<g fill="none" stroke="#2f2b28" stroke-width="1.1"><circle cx="20.4" cy="22.4" r="3.3"/><circle cx="27.6" cy="22.4" r="3.3"/><path d="M23.7 22.4h.6"/></g>' : ''}</svg></span>`;
 }
 export const nameOf = (u, c) => USERS[u]?.name || c?.fromName || 'お友だち';
 
-export function tile(key, cls = '') {
-  const p = PRODUCTS[key];
-  return `<span class="tile ${p.brand.length > 5 ? 'long' : ''} ${cls}" style="--c:${p.color}" aria-hidden="true"><b>${esc(p.brand)}</b><small>${esc(p.cat)}</small></span>`;
+// マスコット「バディ」：ロゴのクーポン券に顔をつけたもの
+export function mascot(mood = 'smile', size = 64) {
+  const face = {
+    smile: '<circle cx="39" cy="38" r="3.6"/><circle cx="61" cy="38" r="3.6"/><path d="M37 49q13 11 26 0" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>',
+    happy: '<path d="M34 39q5-6.5 10 0M56 39q5-6.5 10 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M35 47q15 15 30 0Z" fill="#fff"/>',
+    sleep: '<path d="M34 39q5 4 10 0M56 39q5 4 10 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M45 51h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    wow: '<circle cx="39" cy="37" r="4.6"/><circle cx="61" cy="37" r="4.6"/><circle cx="40.4" cy="35.6" r="1.4" fill="#0e6e50"/><circle cx="62.4" cy="35.6" r="1.4" fill="#0e6e50"/><ellipse cx="50" cy="51" rx="5" ry="5.6"/>',
+  }[mood];
+  const extra = {
+    happy: '<path d="M88 6l2.2 6.3 6.3 2.2-6.3 2.2L88 23l-2.2-6.3-6.3-2.2 6.3-2.2Z" fill="#f2b33d"/><path d="M9 64l1.5 4 4 1.5-4 1.5L9 75l-1.5-4-4-1.5 4-1.5Z" fill="#f2b33d"/><circle cx="94" cy="44" r="2.4" fill="#e7765a"/>',
+    sleep: '<text x="80" y="18" font-family="Arial" font-weight="700" font-size="13" fill="#9aa3a0">z</text><text x="89" y="9" font-family="Arial" font-weight="700" font-size="9" fill="#b9c0bd">z</text>',
+    wow: '<path d="M86 10l2 5.6 5.6 2-5.6 2L86 25l-2-5.4-5.6-2 5.6-2Z" fill="#f2b33d"/>',
+  }[mood] || '';
+  return `<svg class="mascot" width="${size}" height="${size * 0.86}" viewBox="0 0 100 86" aria-hidden="true">
+    <g transform="rotate(-11 50 44)"><path d="M18 14H82q9 0 9 9v12a9 9 0 0 0 0 18v12q0 9-9 9H18q-9 0-9-9V53a9 9 0 0 0 0-18V23q0-9 9-9Z" fill="#0e6e50"/>
+    <g fill="#fff">${face}</g></g>${extra}</svg>`;
 }
+
+// 商品画像（img/products/*.png を差し替えれば実際の写真になる）
+export function thumb(key, cls = '') {
+  const p = PRODUCTS[key];
+  return `<span class="thumb-p ${cls}"><img src="img/products/${key}.png" alt="${esc(p.name)}" loading="lazy" decoding="async"></span>`;
+}
+export const tile = thumb;
 
 export function dueText(c) {
   const left = c.until - today();
@@ -56,17 +88,24 @@ export function dueText(c) {
 }
 
 export function typeTag(c) {
+  const g = TYPES[typeKey(c)].group;
+  return g ? `<span class="tag tag-${g}">${TAGS[g]}</span>` : '';
+}
+// 生活者向けの条件（「2回目以降の購入で」など）
+export function condText(c) {
   const k = typeKey(c);
-  return `<span class="tag ${k === 'share' || k === 'recommend' ? 'tag-friend' : ''}">${TYPES[k].label}</span>`;
+  if (c.type === 'set' && k === 'set') return `${c.set.filter(x => x !== c.key).map(x => PRODUCTS[x].name).join('・')}と一緒に買うと`;
+  if (c.type === 'mileage' && k === 'mileage') return `${c.need}回の購入で（いま${c.count || 0}回）`;
+  return ['trial', 'share', 'recommend'].includes(k) ? '' : TYPES[k].cond; // タグと重なるものは出さない
 }
 
-export function ptText(n, cls = '') { return `<span class="pt ${cls}"><span class="num">${fmt(n)}</span><span class="unit">pt</span></span>`; }
+export function ptText(n, cls = '', unit = 'pt') { return `<span class="pt ${cls}"><span class="num">${fmt(n)}</span><span class="unit">${unit}</span></span>`; }
 
 /* ---------- トースト ---------- */
 let toastT;
 export function toast(msg) {
   const el = $('#toast');
-  el.textContent = msg;
+  el.innerHTML = `${mascot('wow', 26)}<span>${esc(msg)}</span>`;
   el.classList.add('on');
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove('on'), 2600);

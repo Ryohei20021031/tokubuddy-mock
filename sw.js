@@ -1,9 +1,10 @@
 // オフラインでも開けるように画面の部品を保存する。文字認識の部品は初回利用時に保存。
-const VERSION = 'tb-mock-v1.0.0';
+const VERSION = 'tb-mock-v1.1.0';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/data.js', './js/store.js', './js/ui.js', './js/views.js', './js/scan.js', './js/ocr.js', './js/maker.js',
   './vendor/qrcode.js', './img/mark-green.png', './img/mark-white.png',
+  './img/products/yog.png', './img/products/tea.png', './img/products/sauce.png', './img/products/soap.png', './img/products/gran.png', './img/products/soup.png',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png',
 ];
 self.addEventListener('install', e => {

@@ -1,6 +1,6 @@
 // 商品・クーポン種別・デモユーザーなどの固定データ。商品・人物はすべて架空。
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const STORE_KEY = 'tokubuddy-mock-v1';
 export const BONUS = 25; // おすそわけ・おすすめしたクーポンが使われたときに贈り主へ入るポイント
 
@@ -15,20 +15,22 @@ export const PRODUCTS = {
 
 // 販促の目的に応じた8種類。share / recommend は生活者どうしの受け渡しで生まれる。
 export const TYPES = {
-  trial:     { label: 'トライアル', note: 'はじめて買う方向けのクーポンです。' },
-  switch:    { label: 'スイッチ',   note: 'ふだん使いの商品から切り替える方向けのクーポンです。' },
-  repeat:    { label: 'リピート',   note: '2回目以降の購入に使えるクーポンです。' },
-  comeback:  { label: 'カムバック', note: 'しばらく購入のない方向けのクーポンです。' },
-  set:       { label: 'セット購入', note: '対象商品をすべて同じレシートで購入すると使えます。' },
-  mileage:   { label: 'マイレージ', note: '期間中の購入回数に応じてポイントが入ります。' },
-  share:     { label: 'おすそわけ', note: '友だちから譲られたクーポンです。使うと贈り主にもポイントが入ります。' },
-  recommend: { label: 'おすすめ',   note: '商品を使った友だちからのおすすめです。使うとすすめた人にもポイントが入ります。' },
+  // label：メーカー向けの分類名（管理画面だけで使う）／ cond：生活者に見せる条件 ／ note：詳細画面の説明
+  trial:     { label: 'トライアル', group: 'new',    cond: 'はじめて購入する方',     note: 'この商品をはじめて購入する方に向けたクーポンです。' },
+  switch:    { label: 'スイッチ',   group: 'new',    cond: 'ほかの商品から乗りかえる方', note: 'ふだん使っている商品から、この商品に乗りかえる方に向けたクーポンです。' },
+  repeat:    { label: 'リピート',   group: null,     cond: '2回目以降の購入で',      note: '前回の購入ありがとうございます。2回目以降の購入にも使えます。' },
+  comeback:  { label: 'カムバック', group: null,     cond: '久しぶりに購入する方',   note: 'しばらく購入のなかった方に向けたクーポンです。' },
+  set:       { label: 'セット購入', group: null,     cond: '一緒に買うと',          note: '対象の商品をすべて同じレシートで購入すると、ポイントが入ります。' },
+  mileage:   { label: 'マイレージ', group: null,     cond: '購入回数に応じて',       note: '期間中に決まった回数を購入すると、まとめてポイントが入ります。' },
+  share:     { label: 'おすそわけ', group: 'friend', cond: '友だちから届いたクーポン', note: '友だちから譲られたクーポンです。使うと、贈ってくれた人にもポイントが入ります。' },
+  recommend: { label: 'おすすめ',   group: 'friend', cond: '友だちのおすすめ',       note: 'この商品を使った友だちからのおすすめです。使うと、すすめてくれた人にもポイントが入ります。' },
 };
+export const TAGS = { new: 'はじめての方限定', friend: '友だちから' };
 
 export const USERS = {
-  A: { name: 'はるさん', short: 'は', color: '#0B0B0C' },
-  B: { name: 'みおさん', short: 'み', color: '#C7361D' },
-  C: { name: 'そらさん', short: 'そ', color: '#1F4E96' },
+  A: { name: 'はるさん', short: 'は', color: '#2E6B57' },
+  B: { name: 'みおさん', short: 'み', color: '#C8553D' },
+  C: { name: 'そらさん', short: 'そ', color: '#3D6AA8' },
 };
 export const ACTORS = ['A', 'B', 'C'];
 export const SYSTEM = 'D'; // メーカーからの配布
